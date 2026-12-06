@@ -28,6 +28,9 @@ export async function LocalBusinessJsonLd() {
     description:
       "Ébéniste, designer et antiquaire. Mobilier ancien du XXe siècle et créations sur mesure.",
     url: SITE_URL,
+    // Logo shown by Google (square, readable on white, at least 112x112).
+    logo: `${SITE_URL}/logo-daguet-antique-square.png`,
+    image: `${SITE_URL}/images/atelier/christophe-daguet-sculptures-bois.jpg`,
     ...(contact.phone && { telephone: toE164(contact.phone) }),
     ...(contact.email && { email: contact.email }),
     ...(contact.address && {

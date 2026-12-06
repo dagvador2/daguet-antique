@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
+import { AtelierCarousel } from "@/components/home/AtelierCarousel";
 import { LatestPieces } from "@/components/home/LatestPieces";
 import { IntroBlock } from "@/components/home/IntroBlock";
 import { InstagramFeed } from "@/components/home/InstagramFeed";
@@ -31,6 +32,7 @@ export default async function Home({ params }: PageProps) {
   return (
     <>
       <Hero locale={locale} />
+      <AtelierCarousel locale={locale} />
       <LatestPieces locale={locale} />
       <IntroBlock locale={locale} />
       <InstagramFeed locale={locale} />

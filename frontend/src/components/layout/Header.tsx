@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Navigation } from "./Navigation";
 import { MobileMenu } from "./MobileMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -41,8 +42,16 @@ export function Header({ locale, dict }: HeaderProps) {
         <div className="mx-auto max-w-7xl px-6 flex items-center justify-between">
           <Link
             href={locale === "en" ? "/en" : "/"}
-            className="font-serif text-xl md:text-2xl tracking-[0.25em] uppercase text-text-primary"
+            className="flex items-center gap-3 font-serif text-xl md:text-2xl tracking-[0.25em] uppercase text-text-primary"
           >
+            <Image
+              src="/logo-daguet-antique.png"
+              alt=""
+              width={848}
+              height={592}
+              priority
+              className="h-7 md:h-9 w-auto"
+            />
             Daguet Antique
           </Link>
 
