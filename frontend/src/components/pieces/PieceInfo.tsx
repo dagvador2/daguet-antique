@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Piece } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
 import { getPath } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
+import { PieceContactButton } from "./PieceContactButton";
 
 interface PieceInfoProps {
   piece: Piece;
@@ -12,13 +12,15 @@ interface PieceInfoProps {
 
 export function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
   const isEn = locale === "en";
-  // Send visitors to the site's contact form (prefilled with this piece)
-  // instead of a mailto: link, which opens a webmail/mail app.
+  // The button opens the contact form in a dialog on this page; the /contact
+  // link (prefilled with this piece) is only the no-JavaScript fallback.
   const route = piece.category === "antiquite" ? "antiquites" : "travaux";
   const contactHref = `${getPath(locale, "contact")}?${new URLSearchParams({
     piece: piece.title,
+    slug: piece.slug,
     url: `${SITE_URL}${getPath(locale, route, piece.slug)}`,
   })}`;
+  const photo = piece.photos[0];
 
   return (
     <div className="space-y-6">
@@ -76,14 +78,15 @@ export function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
 
       {/* Contact button */}
       {piece.status !== "sold" && (
-        <Link
-          href={contactHref}
-          className="inline-block w-full text-center py-3 bg-accent text-white text-sm tracking-widest uppercase hover:bg-accent-hover transition-colors"
-        >
-          {isEn
-            ? "Contact us about this piece"
-            : "Contacter pour cette pi\u00E8ce"}
-        </Link>
+        <PieceContactButton
+          locale={locale}
+          slug={piece.slug}
+          title={piece.title}
+          photoUrl={photo?.formats?.thumbnail?.url ?? photo?.formats?.small?.url ?? photo?.url ?? null}
+          meta={formatPrice(piece.price, piece.showPrice, locale)}
+          label={isEn ? "Contact us about this piece" : "Contacter pour cette pi\u00E8ce"}
+          fallbackHref={contactHref}
+        />
       )}
     </div>
   );
