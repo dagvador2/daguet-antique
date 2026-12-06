@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const subjects = [
   { value: "renseignement", label: "Renseignement" },
@@ -9,7 +9,7 @@ const subjects = [
   { value: "autre", label: "Autre" },
 ];
 
-export function ContactForm() {
+export function ContactForm({ locale = "fr" }: { locale?: string }) {
   const [honeypot, setHoneypot] = useState("");
   const [form, setForm] = useState({
     name: "",
@@ -20,6 +20,22 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [serverError, setServerError] = useState<string | null>(null);
+
+  // Arriving from a piece page (?piece=<title>&url=<link>): preselect the
+  // "specific piece" subject and start the message with the piece reference.
+  // Read after mount because the contact page is statically generated.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const piece = params.get("piece");
+    if (!piece) return;
+    const url = params.get("url");
+    const intro =
+      locale === "en"
+        ? `Hello, I am interested in the piece \u201C${piece}\u201D${url ? ` (${url})` : ""}.\n\n`
+        : `Bonjour, je suis int\u00E9ress\u00E9(e) par la pi\u00E8ce \u00AB ${piece} \u00BB${url ? ` (${url})` : ""}.\n\n`;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setForm((f) => (f.message ? f : { ...f, subject: "piece", message: intro }));
+  }, [locale]);
 
   function validate() {
     const newErrors: Record<string, string> = {};

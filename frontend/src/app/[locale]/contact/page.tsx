@@ -80,7 +80,7 @@ export default async function ContactPage({ params }: PageProps) {
           </ScrollReveal>
 
           <ScrollReveal delay={0.15}>
-            <ContactForm />
+            <ContactForm locale={locale} />
           </ScrollReveal>
         </div>
       </div>

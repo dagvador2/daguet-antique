@@ -1,6 +1,8 @@
+import Link from "next/link";
 import type { Piece } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
-import { getContactPage } from "@/lib/strapi";
+import { getPath } from "@/lib/routes";
+import { SITE_URL } from "@/lib/site";
 import type { Locale } from "@/lib/i18n";
 
 interface PieceInfoProps {
@@ -8,12 +10,15 @@ interface PieceInfoProps {
   locale?: Locale;
 }
 
-export async function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
+export function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
   const isEn = locale === "en";
-  const { email } = await getContactPage();
-  const mailtoSubject = encodeURIComponent(
-    isEn ? `Inquiry: ${piece.title}` : `Renseignement : ${piece.title}`
-  );
+  // Send visitors to the site's contact form (prefilled with this piece)
+  // instead of a mailto: link, which opens a webmail/mail app.
+  const route = piece.category === "antiquite" ? "antiquites" : "travaux";
+  const contactHref = `${getPath(locale, "contact")}?${new URLSearchParams({
+    piece: piece.title,
+    url: `${SITE_URL}${getPath(locale, route, piece.slug)}`,
+  })}`;
 
   return (
     <div className="space-y-6">
@@ -70,15 +75,15 @@ export async function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
       </div>
 
       {/* Contact button */}
-      {piece.status !== "sold" && email && (
-        <a
-          href={`mailto:${email}?subject=${mailtoSubject}`}
+      {piece.status !== "sold" && (
+        <Link
+          href={contactHref}
           className="inline-block w-full text-center py-3 bg-accent text-white text-sm tracking-widest uppercase hover:bg-accent-hover transition-colors"
         >
           {isEn
             ? "Contact us about this piece"
             : "Contacter pour cette pi\u00E8ce"}
-        </a>
+        </Link>
       )}
     </div>
   );

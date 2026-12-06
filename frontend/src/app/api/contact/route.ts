@@ -8,6 +8,14 @@ interface ContactMessage {
   message: string;
 }
 
+// Values of the subject <select> in components/contact/ContactForm.tsx.
+const SUBJECT_LABELS: Record<string, string> = {
+  renseignement: "Renseignement",
+  piece: "Pi\u00E8ce sp\u00E9cifique",
+  commande: "Commande sur mesure",
+  autre: "Autre",
+};
+
 // Sends the message through the Resend REST API.
 // Env: RESEND_API_KEY (required), CONTACT_EMAIL_TO (defaults to the email set
 // in Strapi's contact page), CONTACT_EMAIL_FROM (must use a domain verified in
@@ -27,6 +35,9 @@ async function sendContactEmail(
     return { ok: false, fallbackEmail: to };
   }
 
+  const subjectLabel =
+    SUBJECT_LABELS[msg.subject ?? ""] ?? (msg.subject?.trim() || "Nouveau message");
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -39,8 +50,8 @@ async function sendContactEmail(
         "Site Daguet Antique <onboarding@resend.dev>",
       to: [to],
       reply_to: msg.email,
-      subject: `[Site] ${msg.subject?.trim() || "Nouveau message"} \u2014 ${msg.name}`,
-      text: `Nom : ${msg.name}\nEmail : ${msg.email}\nSujet : ${msg.subject ?? ""}\n\n${msg.message}`,
+      subject: `[Site] ${subjectLabel} \u2014 ${msg.name}`,
+      text: `Nom : ${msg.name}\nEmail : ${msg.email}\nSujet : ${subjectLabel}\n\n${msg.message}`,
     }),
     cache: "no-store",
   });
