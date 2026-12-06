@@ -1,3 +1,4 @@
+import { SITE_URL } from "./site";
 import type { Locale } from "./i18n";
 
 const pathMap: Record<string, Record<Locale, string>> = {
@@ -24,15 +25,12 @@ export function getHomePath(locale: Locale): string {
   return locale === "en" ? "/en" : "/";
 }
 
-// Build alternate URLs for hreflang
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://antiquedaguet.fr";
-
-export function getAlternates(route: string, slug?: string) {
+// Canonical + hreflang alternates for a page, as absolute URLs.
+export function getAlternates(locale: Locale, route: string, slug?: string) {
+  const fr = `${SITE_URL}${getPath("fr", route, slug) || "/"}`;
+  const en = `${SITE_URL}${getPath("en", route, slug)}`;
   return {
-    languages: {
-      fr: `${SITE_URL}${getPath("fr", route, slug)}`,
-      en: `${SITE_URL}${getPath("en", route, slug)}`,
-    },
+    canonical: locale === "en" ? en : fr,
+    languages: { fr, en, "x-default": fr },
   };
 }

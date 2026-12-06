@@ -19,6 +19,7 @@ export function ContactForm() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [serverError, setServerError] = useState<string | null>(null);
 
   function validate() {
     const newErrors: Record<string, string> = {};
@@ -50,9 +51,12 @@ export function ContactForm() {
         setStatus("success");
         setForm({ name: "", email: "", subject: "renseignement", message: "" });
       } else {
+        const data = await res.json().catch(() => null);
+        setServerError(typeof data?.error === "string" ? data.error : null);
         setStatus("error");
       }
     } catch {
+      setServerError(null);
       setStatus("error");
     }
   }
@@ -156,7 +160,7 @@ export function ContactForm() {
 
       {status === "error" && (
         <p className="text-sm text-red-600">
-          Une erreur est survenue. Veuillez réessayer.
+          {serverError ?? "Une erreur est survenue. Veuillez réessayer."}
         </p>
       )}
 

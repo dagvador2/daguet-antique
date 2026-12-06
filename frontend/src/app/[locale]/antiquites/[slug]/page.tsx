@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ? [{ url: getStrapiMediaUrl(piece.photos[0].url) }]
         : [],
     },
-    alternates: getAlternates("antiquites", slug),
+    alternates: getAlternates(locale as Locale, "antiquites", slug),
   };
 }
 
@@ -75,9 +75,8 @@ export default async function AntiquePiecePage({ params }: PageProps) {
       />
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-8 lg:gap-14">
-          <ScrollReveal>
-            <PieceGallery photos={piece.photos} />
-          </ScrollReveal>
+          {/* Not wrapped in ScrollReveal: the main photo is the LCP element. */}
+          <PieceGallery photos={piece.photos} title={piece.title} />
           <ScrollReveal delay={0.15}>
             <PieceInfo piece={piece} locale={loc} />
           </ScrollReveal>

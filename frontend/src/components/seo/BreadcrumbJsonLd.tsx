@@ -1,5 +1,4 @@
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://antiquedaguet.fr";
+import { SITE_URL } from "@/lib/site";
 
 interface BreadcrumbItem {
   name: string;

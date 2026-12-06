@@ -4,16 +4,23 @@ import { LatestPieces } from "@/components/home/LatestPieces";
 import { IntroBlock } from "@/components/home/IntroBlock";
 import { InstagramFeed } from "@/components/home/InstagramFeed";
 import { getAlternates } from "@/lib/routes";
-import { hasLocale } from "@/lib/i18n";
+import { hasLocale, type Locale } from "@/lib/i18n";
+import { getHomepage } from "@/lib/strapi";
+import { getStrapiMediaUrl } from "@/lib/utils";
 import { notFound } from "next/navigation";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const homepage = await getHomepage(locale);
   return {
-    alternates: getAlternates("home"),
+    openGraph: homepage.heroImage
+      ? { images: [{ url: getStrapiMediaUrl(homepage.heroImage.url) }] }
+      : undefined,
+    alternates: getAlternates(locale as Locale, "home"),
   };
 }
 
@@ -26,7 +33,7 @@ export default async function Home({ params }: PageProps) {
       <Hero locale={locale} />
       <LatestPieces locale={locale} />
       <IntroBlock locale={locale} />
-      <InstagramFeed />
+      <InstagramFeed locale={locale} />
     </>
   );
 }

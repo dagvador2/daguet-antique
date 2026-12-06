@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ? [{ url: getStrapiMediaUrl(article.coverImage.url) }]
         : [],
     },
-    alternates: getAlternates("journal", slug),
+    alternates: getAlternates(locale as Locale, "journal", slug),
   };
 }
 

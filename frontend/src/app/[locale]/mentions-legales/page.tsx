@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import { getAlternates } from "@/lib/routes";
+import { getContactPage } from "@/lib/strapi";
+import type { Locale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  title: "Mentions l\u00E9gales",
-  description: "Mentions l\u00E9gales du site Daguet Antique.",
-  alternates: getAlternates("legal"),
-};
+interface PageProps {
+  params: Promise<{ locale: string }>;
+}
 
-export default function MentionsLegales() {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Mentions l\u00E9gales",
+    description: "Mentions l\u00E9gales du site Daguet Antique.",
+    alternates: getAlternates(locale as Locale, "legal"),
+  };
+}
+
+export default async function MentionsLegales() {
+  const contact = await getContactPage();
   return (
     <div className="pt-28 pb-20 md:pb-28">
       <div className="mx-auto max-w-3xl px-6">
@@ -25,11 +35,11 @@ export default function MentionsLegales() {
               <br />
               Christophe Daguet — Entrepreneur individuel
               <br />
-              12 Rue de l&apos;Atelier, 75011 Paris
+              {contact.address}
               <br />
-              T&eacute;l&eacute;phone : 01 23 45 67 89
+              T&eacute;l&eacute;phone : {contact.phone}
               <br />
-              Email : contact@antiquedaguet.fr
+              Email : {contact.email}
               <br />
               SIRET : [En attente]
             </p>
@@ -75,7 +85,7 @@ export default function MentionsLegales() {
               Protection des Donn&eacute;es (RGPD), vous disposez d&apos;un droit
               d&apos;acc&egrave;s, de rectification et de suppression de vos donn&eacute;es
               personnelles. Pour exercer ce droit, contactez-nous &agrave;
-              l&apos;adresse : contact@antiquedaguet.fr
+              l&apos;adresse : {contact.email}
             </p>
           </section>
 

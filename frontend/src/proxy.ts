@@ -17,6 +17,7 @@ export function proxy(request: NextRequest) {
   // Skip internal paths, API routes, static files
   if (
     pathname.startsWith("/_next") ||
+    pathname.startsWith("/_vercel") ||
     pathname.startsWith("/api") ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
@@ -68,7 +69,9 @@ export function proxy(request: NextRequest) {
     const response = NextResponse.redirect(
       new URL(`/en${pathname}`, request.url)
     );
-    response.cookies.set("NEXT_LOCALE", "en", { path: "/" });
+    if (cookieLocale !== "en") {
+      response.cookies.set("NEXT_LOCALE", "en", { path: "/" });
+    }
     return response;
   }
 
@@ -76,12 +79,16 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.rewrite(
     new URL(`/fr${pathname}`, request.url)
   );
-  response.cookies.set("NEXT_LOCALE", "fr", { path: "/" });
+  // Only set the cookie when it changes: a Set-Cookie header on every response
+  // would make cached pages harder to serve from the CDN.
+  if (cookieLocale !== "fr") {
+    response.cookies.set("NEXT_LOCALE", "fr", { path: "/" });
+  }
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/((?!api|_next/static|_next/image|_vercel|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };

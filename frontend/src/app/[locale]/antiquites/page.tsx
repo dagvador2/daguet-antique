@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: isEn
       ? "Discover our collection of antiques: 20th century furniture, chairs, tables, storage, mirrors and decorative objects."
       : "D\u00E9couvrez notre collection d\u2019antiquit\u00E9s : mobilier du XXe si\u00E8cle, si\u00E8ges, tables, rangements, miroirs et objets d\u00E9coratifs.",
-    alternates: getAlternates("antiquites"),
+    alternates: getAlternates(locale as Locale, "antiquites"),
   };
 }
 

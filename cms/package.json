@@ -16,8 +16,8 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
-    "@strapi/plugin-cloud": "5.40.0",
     "@strapi/plugin-users-permissions": "5.40.0",
+    "@strapi/provider-upload-aws-s3": "^5.40.0",
     "@strapi/strapi": "5.40.0",
     "better-sqlite3": "12.6.2",
     "deepl-node": "^1.24.0",
@@ -40,6 +40,7 @@
   },
   "strapi": {
     "uuid": "0566c87d-d278-4ad7-97fa-c8138537d677",
-    "installId": "f3847d9fe109a70ebef3bd7d19b2c32090d16982bed47f4e60cd504b1af05b0e"
+    "installId": "f3847d9fe109a70ebef3bd7d19b2c32090d16982bed47f4e60cd504b1af05b0e",
+    "telemetryDisabled": true
   }
 }

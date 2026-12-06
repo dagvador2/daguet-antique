@@ -60,6 +60,7 @@ export interface Piece {
   featured: boolean;
   seoDescription: string | null;
   publishedAt: string;
+  updatedAt?: string;
 }
 
 export interface Homepage {
@@ -107,4 +108,5 @@ export interface Article {
   seoKeywords: string | null;
   seoDescription: string | null;
   publishedAt: string;
+  updatedAt?: string;
 }

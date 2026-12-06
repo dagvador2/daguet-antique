@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: isEn
       ? "Articles, guides and behind the scenes. Expertise in antique furniture, craftsmanship and antiques market trends."
       : "Articles, guides et coulisses de l'atelier. Expertise en mobilier ancien, savoir-faire artisanal et tendances du march\u00E9 de l'antiquit\u00E9.",
-    alternates: getAlternates("journal"),
+    alternates: getAlternates(locale as Locale, "journal"),
   };
 }
 

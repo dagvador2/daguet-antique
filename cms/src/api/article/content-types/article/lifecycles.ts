@@ -1,4 +1,5 @@
 import { translateText, translateBlocks } from '../../../../utils/deepl';
+import { ensureSlug } from '../../../../utils/slug';
 
 // Anti-infinite-loop guard
 const translating = new Set<string>();
@@ -61,11 +62,25 @@ async function translateEntry(event: any) {
   }
 }
 
+// Strapi does not generate uid fields for entries created without one, and
+// the frontend needs a unique slug for every page URL.
+async function fillSlug(event: any) {
+  const docId = event.result?.documentId;
+  if (!docId) return;
+  try {
+    await ensureSlug(strapi, 'api::article.article', docId);
+  } catch (err) {
+    strapi.log.error(`[slug] Could not set slug for article ${docId}:`, err);
+  }
+}
+
 export default {
   async afterCreate(event: any) {
+    await fillSlug(event);
     await translateEntry(event);
   },
   async afterUpdate(event: any) {
+    await fillSlug(event);
     await translateEntry(event);
   },
 };

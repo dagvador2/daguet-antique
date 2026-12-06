@@ -1,4 +1,56 @@
 import { NextResponse } from "next/server";
+import { getContactPage } from "@/lib/strapi";
+
+interface ContactMessage {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+}
+
+// Sends the message through the Resend REST API.
+// Env: RESEND_API_KEY (required), CONTACT_EMAIL_TO (defaults to the email set
+// in Strapi's contact page), CONTACT_EMAIL_FROM (must use a domain verified in
+// Resend; the default sandbox sender only delivers to the Resend account owner).
+async function sendContactEmail(
+  msg: ContactMessage
+): Promise<{ ok: boolean; fallbackEmail?: string }> {
+  const contact = await getContactPage().catch(() => null);
+  const to = process.env.CONTACT_EMAIL_TO || contact?.email;
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey || !to) {
+    console.error("Contact form: RESEND_API_KEY or recipient missing", {
+      hasKey: Boolean(apiKey),
+      hasRecipient: Boolean(to),
+    });
+    return { ok: false, fallbackEmail: to };
+  }
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from:
+        process.env.CONTACT_EMAIL_FROM ||
+        "Site Daguet Antique <onboarding@resend.dev>",
+      to: [to],
+      reply_to: msg.email,
+      subject: `[Site] ${msg.subject?.trim() || "Nouveau message"} \u2014 ${msg.name}`,
+      text: `Nom : ${msg.name}\nEmail : ${msg.email}\nSujet : ${msg.subject ?? ""}\n\n${msg.message}`,
+    }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    console.error("Contact form: Resend error", res.status, await res.text());
+    return { ok: false, fallbackEmail: to };
+  }
+  return { ok: true };
+}
 
 // Simple in-memory rate limiting
 const submissions = new Map<string, number[]>();
@@ -42,6 +94,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (name.length > 200 || email.length > 200 || (subject ?? "").length > 300 || message.length > 10000) {
+      return NextResponse.json({ error: "Message trop long." }, { status: 400 });
+    }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { error: "Email invalide." },
@@ -54,17 +110,17 @@ export async function POST(request: Request) {
     timestamps.push(Date.now());
     submissions.set(ip, timestamps);
 
-    // TODO: Send email via Resend when configured
-    // import { Resend } from 'resend';
-    // const resend = new Resend(process.env.RESEND_API_KEY);
-    // await resend.emails.send({
-    //   from: 'Site Daguet Antique <noreply@antiquedaguet.fr>',
-    //   to: 'contact@antiquedaguet.fr',
-    //   subject: `[Contact] ${subject} — ${name}`,
-    //   text: `Nom: ${name}\nEmail: ${email}\nSujet: ${subject}\n\nMessage:\n${message}`,
-    // });
-
-    console.log("Contact form submission:", { name, email, subject, message });
+    const sent = await sendContactEmail({ name, email, subject, message });
+    if (!sent.ok) {
+      return NextResponse.json(
+        {
+          error: sent.fallbackEmail
+            ? `L\u2019envoi a \u00E9chou\u00E9. Vous pouvez nous \u00E9crire directement \u00E0 ${sent.fallbackEmail}.`
+            : "L\u2019envoi a \u00E9chou\u00E9. Veuillez r\u00E9essayer plus tard.",
+        },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({ success: true });
   } catch {

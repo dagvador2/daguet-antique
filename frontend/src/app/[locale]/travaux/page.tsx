@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: isEn
       ? "Discover our custom creations: consoles, tables, mirrors and unique pieces handcrafted in our workshop."
       : "D\u00E9couvrez nos cr\u00E9ations sur mesure : consoles, tables, miroirs et pi\u00E8ces uniques r\u00E9alis\u00E9es dans notre atelier.",
-    alternates: getAlternates("travaux"),
+    alternates: getAlternates(locale as Locale, "travaux"),
   };
 }
 

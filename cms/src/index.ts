@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import { getTranslator, setGlossaryId } from './utils/deepl';
 import { getOrCreateGlossary } from './utils/deepl-glossary';
+import { backfillSlugs } from './utils/slug';
 
 export default {
   register(/* { strapi }: { strapi: Core.Strapi } */) {},
@@ -16,6 +17,14 @@ export default {
         }
       });
     }
+    // --- Slugs: give existing entries without one a unique slug ---
+    try {
+      await backfillSlugs(strapi, 'api::piece.piece');
+      await backfillSlugs(strapi, 'api::article.article');
+    } catch (err) {
+      strapi.log.error('[slug] Backfill failed:', err);
+    }
+
     // --- Public permissions ---
     const publicRole = await strapi
       .query('plugin::users-permissions.role')

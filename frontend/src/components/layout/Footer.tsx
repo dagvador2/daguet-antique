@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { getPath } from "@/lib/routes";
 import type { Locale } from "@/lib/i18n";
+import { getContactPage } from "@/lib/strapi";
+import { INSTAGRAM_URL, toE164 } from "@/lib/site";
 
 interface FooterProps {
   locale: Locale;
@@ -8,7 +10,8 @@ interface FooterProps {
   dict: any;
 }
 
-export function Footer({ locale, dict }: FooterProps) {
+export async function Footer({ locale, dict }: FooterProps) {
+  const contact = await getContactPage();
   const year = new Date().getFullYear();
 
   const navLinks = [
@@ -37,17 +40,21 @@ export function Footer({ locale, dict }: FooterProps) {
 
           {/* Contact info */}
           <div className="text-center md:text-left text-sm text-text-secondary space-y-1">
-            <p>12 Rue de l&apos;Atelier, 75011 Paris</p>
-            <p>
-              <a href="tel:+33123456789" className="hover:text-text-primary transition-colors">
-                01 23 45 67 89
-              </a>
-            </p>
-            <p>
-              <a href="mailto:contact@antiquedaguet.fr" className="hover:text-text-primary transition-colors">
-                contact@antiquedaguet.fr
-              </a>
-            </p>
+            {contact.address && <p>{contact.address}</p>}
+            {contact.phone && (
+              <p>
+                <a href={`tel:${toE164(contact.phone)}`} className="hover:text-text-primary transition-colors">
+                  {contact.phone}
+                </a>
+              </p>
+            )}
+            {contact.email && (
+              <p>
+                <a href={`mailto:${contact.email}`} className="hover:text-text-primary transition-colors">
+                  {contact.email}
+                </a>
+              </p>
+            )}
           </div>
 
           {/* Navigation */}
@@ -72,7 +79,7 @@ export function Footer({ locale, dict }: FooterProps) {
 
           {/* Instagram */}
           <a
-            href="https://instagram.com/daguet_antiques"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="text-text-muted hover:text-text-primary transition-colors"

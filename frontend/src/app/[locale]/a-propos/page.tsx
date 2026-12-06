@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getAboutPage } from "@/lib/strapi";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: isEn
       ? "Discover the journey of Christophe Daguet, cabinetmaker, designer and antique dealer based in Paris."
       : "D\u00E9couvrez le parcours de Christophe Daguet, \u00E9b\u00E9niste, designer et antiquaire install\u00E9 \u00E0 Paris.",
-    alternates: getAlternates("about"),
+    alternates: getAlternates(locale as Locale, "about"),
   };
 }
 

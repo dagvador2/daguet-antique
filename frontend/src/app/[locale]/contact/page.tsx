@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n";
 import type { Metadata } from "next";
 import { getContactPage } from "@/lib/strapi";
 import { ContactForm } from "@/components/contact/ContactForm";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: isEn
       ? "Contact Christophe Daguet for any inquiry, custom order or information about a piece."
       : "Contactez Christophe Daguet pour toute demande de renseignement, commande sur mesure ou information sur une pi\u00E8ce.",
-    alternates: getAlternates("contact"),
+    alternates: getAlternates(locale as Locale, "contact"),
   };
 }
 

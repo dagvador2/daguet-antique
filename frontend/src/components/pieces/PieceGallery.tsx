@@ -8,9 +8,10 @@ import { Lightbox } from "@/components/ui/Lightbox";
 
 interface PieceGalleryProps {
   photos: StrapiMedia[];
+  title: string;
 }
 
-export function PieceGallery({ photos }: PieceGalleryProps) {
+export function PieceGallery({ photos, title }: PieceGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
@@ -29,7 +30,7 @@ export function PieceGallery({ photos }: PieceGalleryProps) {
         >
           <Image
             src={getStrapiMediaUrl(selected.url)}
-            alt={selected.alternativeText || ""}
+            alt={selected.alternativeText || title}
             fill
             sizes="(max-width: 1024px) 100vw, 55vw"
             className="object-cover"
@@ -53,7 +54,7 @@ export function PieceGallery({ photos }: PieceGalleryProps) {
               >
                 <Image
                   src={getStrapiMediaUrl(photo.url)}
-                  alt={photo.alternativeText || ""}
+                  alt={photo.alternativeText || `${title} \u2014 photo ${index + 1}`}
                   fill
                   sizes="80px"
                   className="object-cover"

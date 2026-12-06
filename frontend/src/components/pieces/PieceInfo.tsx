@@ -1,5 +1,6 @@
 import type { Piece } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { getContactPage } from "@/lib/strapi";
 import type { Locale } from "@/lib/i18n";
 
 interface PieceInfoProps {
@@ -7,8 +8,9 @@ interface PieceInfoProps {
   locale?: Locale;
 }
 
-export function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
+export async function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
   const isEn = locale === "en";
+  const { email } = await getContactPage();
   const mailtoSubject = encodeURIComponent(
     isEn ? `Inquiry: ${piece.title}` : `Renseignement : ${piece.title}`
   );
@@ -68,9 +70,9 @@ export function PieceInfo({ piece, locale = "fr" }: PieceInfoProps) {
       </div>
 
       {/* Contact button */}
-      {piece.status !== "sold" && (
+      {piece.status !== "sold" && email && (
         <a
-          href={`mailto:contact@antiquedaguet.fr?subject=${mailtoSubject}`}
+          href={`mailto:${email}?subject=${mailtoSubject}`}
           className="inline-block w-full text-center py-3 bg-accent text-white text-sm tracking-widest uppercase hover:bg-accent-hover transition-colors"
         >
           {isEn
