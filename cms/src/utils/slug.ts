@@ -15,9 +15,68 @@ export function slugify(text: string): string {
 type SluggedUid = 'api::piece.piece' | 'api::article.article';
 
 /**
+ * beforeCreate / beforeUpdate hook: when the admin saves an entry with an
+ * empty slug, compute one and put it in the data being written.
+ *
+ * Reads go through strapi.db.query, which joins Strapi's current transaction,
+ * and the write is left to Strapi's own query. Never write (or even read)
+ * through strapi.db.connection here: a second connection waits on the row
+ * lock held by Strapi's transaction and deadlocks the save (that is what froze
+ * the admin on 2026-12-06).
+ */
+export async function setSlugBeforeWrite(
+  strapi: Core.Strapi,
+  uid: SluggedUid,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  event: any
+): Promise<void> {
+  const data = event.params?.data;
+  if (!data || data.slug) return;
+  // Partial update that does not touch the slug: keep the stored one.
+  if (event.action === 'beforeUpdate' && !('slug' in data)) return;
+
+  const query = strapi.db.query(uid);
+
+  let title: string | undefined = data.title;
+  let documentId: string | undefined = data.documentId;
+  const id = event.params?.where?.id;
+  if ((!title || !documentId) && id !== undefined) {
+    const row = await query.findOne({ where: { id }, select: ['title', 'documentId'] });
+    title = title ?? row?.title;
+    documentId = documentId ?? row?.documentId;
+  }
+  if (!title) return;
+
+  // Another row of the same document (draft/published) may already have one.
+  if (documentId) {
+    const sibling = await query.findOne({
+      where: { documentId, slug: { $notNull: true, $ne: '' } },
+      select: ['slug'],
+    });
+    if (sibling?.slug) {
+      data.slug = sibling.slug;
+      return;
+    }
+  }
+
+  const base = slugify(title) || 'item';
+  let slug = base;
+  let n = 2;
+  while (
+    await query.findOne({
+      where: { slug, ...(documentId ? { documentId: { $ne: documentId } } : {}) },
+      select: ['id'],
+    })
+  ) {
+    slug = `${base}-${n++}`;
+  }
+  data.slug = slug;
+}
+
+/**
  * Fills the slug of a document (draft and published rows) when it is empty.
- * Writes through Knex on purpose: it does not fire lifecycle hooks, so it
- * cannot re-trigger the DeepL translation.
+ * Writes through Knex directly, so it must only run OUTSIDE a Strapi
+ * transaction (bootstrap backfill), never from a lifecycle hook.
  */
 export async function ensureSlug(
   strapi: Core.Strapi,
